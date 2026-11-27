@@ -33,19 +33,15 @@
         {% if error %}
             <p class="message error">{{ error }}</p>
         {% endif %}
-        {% if success %}
-            <p class="message success">{{ success }}</p>
-        {% endif %}
     </form>
 
-    {# У новому макеті цього тексту немає. Щоб повернути - зніміть коментар і додайте стилі .terms:
     <p class="terms">
-        Натискаючи «Продовжити», ви погоджуєтеся з нашими
+        Натискаючи «Продовжити», ви погоджуєтеся з нашими<br>
         <span>Умовами обслуговування</span>
         і
         <span>Політикою конфіденційності</span>.
     </p>
-    #}
+
 
     <img class="illustration" src="{{ url_for('chat.static', filename='img/illustration.png') }}">
 {% endblock %}

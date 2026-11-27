@@ -1,14 +1,22 @@
 import flask
+import urllib.parse
 import smtplib
+import flask_login
 import werkzeug.security
+from app.db import DATABASE
 from chat_app.models import User
 from chat_app.mail import send_code
+from chat_app.tokens import make_confirm_token, read_confirm_token
 
+def find_user(email):
+    return User.query.filter(DATABASE.func.lower(User.email) == email.lower()).first()
 
 def render_reg():
+    if flask_login.current_user.is_authenticated:
+        return flask.redirect("/chat")
 
     if flask.request.method == "POST":
-        email = flask.request.form.get("email", "").strip()
+        email = flask.request.form.get("email", "").strip().lower()
         password = flask.request.form.get("password")
         confirm_password = flask.request.form.get("confirm_password")
 
@@ -20,16 +28,20 @@ def render_reg():
                 }
                 return flask.render_template("registration.html", **data)
 
-            # Перевіряємо, що такої пошти ще немає в БД
-            if User.query.filter_by(email = email).scalar():
+            if find_user(email):
                 data = {
                     "error": "Користувач з такою поштою вже існує",
                     "email": email
                 }
                 return flask.render_template("registration.html", **data)
 
+            password_hash = werkzeug.security.generate_password_hash(password)
+            token = make_confirm_token(email, password_hash)
+
+            confirm_url = flask.url_for("confirm_email", token = token, _external = True)
+
             try:
-                send_code(email)
+                send_code(email, confirm_url)
 
             except (smtplib.SMTPException, OSError, RuntimeError) as error:
                 print(f"Помилка надсилання листа: {error}")
@@ -40,13 +52,8 @@ def render_reg():
                 return flask.render_template("registration.html", **data)
 
             flask.session["reg_email"] = email
-            flask.session["reg_password_hash"] = werkzeug.security.generate_password_hash(password)
 
-            data = {
-                "success": f"Код підтвердження надіслано на {email}",
-                "email": email
-            }
-            return flask.render_template("registration.html", **data)
+            return flask.redirect("/reg/success")
 
         else:
             data = {
@@ -56,3 +63,113 @@ def render_reg():
             return flask.render_template("registration.html", **data)
 
     return flask.render_template("registration.html")
+
+
+MAIL_PROVIDERS = {
+    "gmail.com": "https://mail.google.com/mail/?authuser={email}",
+    "googlemail.com": "https://mail.google.com/mail/?authuser={email}",
+    "ukr.net": "https://mail.ukr.net/",
+    "i.ua": "https://mail.i.ua/",
+    "meta.ua": "https://webmail.meta.ua/",
+    "outlook.com": "https://outlook.live.com/mail/?login_hint={email}",
+    "hotmail.com": "https://outlook.live.com/mail/?login_hint={email}",
+    "live.com": "https://outlook.live.com/mail/?login_hint={email}",
+    "yahoo.com": "https://mail.yahoo.com/",
+    "icloud.com": "https://www.icloud.com/mail",
+    "me.com": "https://www.icloud.com/mail",
+    "proton.me": "https://mail.proton.me/",
+    "protonmail.com": "https://mail.proton.me/",
+}
+
+
+def get_mail_url(email):
+    domain = email.rsplit("@", 1)[-1].lower()
+    url = MAIL_PROVIDERS.get(domain)
+
+    if url is None:
+        return "mailto:" + email
+
+    return url.replace("{email}", urllib.parse.quote(email))
+
+
+def render_reg_success():
+    email = flask.session.get("reg_email")
+
+    if not email:
+        return flask.redirect("/reg")
+
+    return flask.render_template(
+        "registration_success.html",
+        email = email,
+        mail_url = get_mail_url(email)
+    )
+
+
+def render_confirm_email(token):
+    data = read_confirm_token(token)
+
+    if data is None:
+        return flask.render_template(
+            "confirm_result.html",
+            title = "Посилання недійсне",
+            text = "Посилання застаріло або пошкоджене. Зареєструйтесь ще раз, і ми надішлемо нове.",
+            button_text = "Створити обліковий запис",
+            button_url = "/reg"
+        )
+
+    if not find_user(data["email"]):
+        user = User(email = data["email"], password = data["password"])
+        DATABASE.session.add(user)
+        DATABASE.session.commit()
+
+    flask.session.pop("reg_email", None)
+
+    return flask.render_template(
+        "confirm_result.html",
+        title = "Пошту підтверджено",
+        text = "Ваш обліковий запис створено. Тепер ви можете увійти.",
+        button_text = "Увійти",
+        button_url = "/auth"
+    )
+
+
+def render_auth():
+    if flask_login.current_user.is_authenticated:
+        return flask.redirect("/chat")
+
+    if flask.request.method == "POST":
+        email = flask.request.form.get("email", "").strip()
+        password = flask.request.form.get("password")
+
+        if not email or not password:
+            return flask.render_template(
+                "auth.html",
+                error = "Заповніть усі поля",
+                email = email
+            )
+
+        user = find_user(email)
+
+        if user and werkzeug.security.check_password_hash(user.password, password):
+            flask_login.login_user(user)
+            return flask.redirect("/chat")
+
+        return flask.render_template(
+            "auth.html",
+            error = "Невірна пошта або пароль",
+            email = email
+        )
+
+    return flask.render_template("auth.html")
+
+
+def render_chat():
+    if not flask_login.current_user.is_authenticated:
+        return flask.redirect("/auth")
+
+    return flask.render_template("chat.html")
+
+
+def render_logout():
+    flask_login.logout_user()
+    return flask.redirect("/auth")

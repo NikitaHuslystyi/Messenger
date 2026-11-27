@@ -1,6 +1,7 @@
 import os
 import random
 import smtplib
+import html
 from email.message import EmailMessage
 from chat_app.models import MailSettings
 
@@ -8,18 +9,24 @@ from chat_app.models import MailSettings
 IMAGE_PATH = os.path.join(os.path.dirname(__file__), "static", "img", "small_illustration.png")
 IMAGE_CID = "<small_illustration@worldit>"
 
-def send_code(to_email):
+def send_code(to_email, confirm_url):
     settings = MailSettings.query.first()
 
     if settings is None:
         raise RuntimeError("SMTP не налаштовано в БД. Додайте рядок у таблицю mail_settings")
 
     message = EmailMessage()
-    message["Subject"] = "Код підтвердження World IT"
+    message["Subject"] = "Підтвердження пошти World IT"
     message["From"] = settings.email
     message["To"] = to_email
 
-    message.set_content("Вас вітає команда World IT! Підтвердіть свою пошту, щоб завершити реєстрацію.")
+    message.set_content(
+        "Вас вітає команда World IT!\n"
+        "Щоб завершити реєстрацію, підтвердіть свою пошту за посиланням:\n"
+        f"{confirm_url}"
+    )
+
+    safe_url = html.escape(confirm_url, quote = True)
 
     message.add_alternative(
             f"""\
@@ -49,7 +56,7 @@ def send_code(to_email):
                 </tr>
                 <tr>
                 <td style="padding-bottom: 24px;">
-                    <a href="#"
+                    <a href="{safe_url}"
                     style="display: block; background-color: #050a1c; color: #ffffff;
                             text-align: center; text-decoration: none; font-size: 15px;
                             padding: 12px 0; border-radius: 4px;">

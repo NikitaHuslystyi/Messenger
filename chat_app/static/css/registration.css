@@ -1,5 +1,3 @@
-/* Сторінка реєстрації: колонка шириною 500px по центру.
-   Усі розміри взято з макету. */
 
 * {
     box-sizing: border-box;
@@ -12,7 +10,7 @@ body {
     color: #0b0b1a;
 }
 
-/* Перекриваємо main з app/static/css/style.css (там height: 100vh і центрування) */
+
 main {
     display: flex;
     flex-direction: column;
@@ -24,9 +22,6 @@ main {
     padding: 0;
 }
 
-/* ---------- Шапка ---------- */
-
-/* Лого 212x28, відступи 144px зліва і справа (144 + 212 + 144 = 500) */
 .header {
     width: 500px;
     margin: 0 auto;
@@ -44,7 +39,6 @@ main {
     height: 28px;
 }
 
-/* Кнопка «Увійти» - у правому верхньому куті сторінки, поза колонкою 500px */
 .login-button {
     position: absolute;
     top: 30px;
@@ -60,8 +54,6 @@ main {
     text-decoration: none;
 }
 
-/* ---------- Заголовок: 304x32, відступи по 96px ---------- */
-
 .title {
     width: 304px;
     height: 32px;
@@ -73,15 +65,12 @@ main {
     white-space: nowrap;
 }
 
-/* ---------- Форма ---------- */
-
 .form {
     display: flex;
     flex-direction: column;
     width: 500px;
 }
 
-/* Підписи: 500x20 */
 .form label {
     width: 500px;
     height: 20px;
@@ -92,12 +81,10 @@ main {
     white-space: nowrap;
 }
 
-/* Під першим підписом відступ більший - як у макеті */
 .form label:first-child {
     margin-bottom: 24px;
 }
 
-/* Поля вводу: 500x36 */
 .form input {
     width: 500px;
     height: 36px;
@@ -119,13 +106,11 @@ main {
     color: #a1a1aa;
 }
 
-/* когда пользователь кликнул в поле */
 .form input:focus {
     border-color: #0b0b1a;
     box-shadow: 0 0 0 3px rgba(11, 11, 26, 0.08);
 }
 
-/* Кнопка: 500x36 */
 .form button {
     width: 500px;
     height: 36px;
@@ -161,12 +146,24 @@ main {
     color: #16a34a;
 }
 
-/* ---------- Ілюстрація: 500x425 ---------- */
-
 .illustration {
     display: block;
     width: 500px;
     height: 425px;
     margin-top: 12px;
     object-fit: contain;
+}
+
+.terms {
+    width: 500px;
+    margin: 32px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: #71717a;
+    text-align: center;
+}
+
+.terms span {
+    color: #0b0b1a;
+    text-decoration: underline;
 }

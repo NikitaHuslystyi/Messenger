@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Увійти — World IT{% endblock %}
+
+{% block links %}
+    <link rel="stylesheet" href="{{ url_for('chat.static', filename='css/registration.css') }}">
+{% endblock %}
+
+{% block header %}
+    <header class="header">
+        <a>
+            <img class="logo" src="{{ url_for('chat.static', filename='img/logo.png') }}">
+        </a>
+        <a class="login-button" href="/reg">Створити обліковий запис</a>
+    </header>
+{% endblock %}
+
+{% block content %}
+    <h1 class="title">Увійти</h1>
+
+    <form class="form" method="post">
+        <label for="email">Введіть вашу електронну пошту нижче, щоб увійти в обліковий запис</label>
+        <input id="email" type="email" name="email" placeholder="name@example.com" value="{{ email or '' }}">
+
+        <label for="password">Задайте ваш пароль нижче, щоб увійти до облікового запису</label>
+        <input id="password" type="password" name="password" placeholder="••••••••••••••••">
+
+        <button type="submit">Увійти</button>
+
+        {% if error %}
+            <p class="message error">{{ error }}</p>
+        {% endif %}
+    </form>
+
+    <p class="terms">
+        Натискаючи «Продовжити», ви погоджуєтеся з нашими<br>
+        <span>Умовами обслуговування</span>
+        і
+        <span>Політикою конфіденційності</span>.
+    </p>
+
+    <img class="illustration" src="{{ url_for('chat.static', filename='img/illustration.png') }}">
+{% endblock %}
