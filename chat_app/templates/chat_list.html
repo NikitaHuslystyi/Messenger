@@ -1,0 +1,11 @@
+{% for chat in chats %}
+    {% include 'chat_card.html' %}
+{% else %}
+    <p class="chat-empty">
+        {% if text %}
+            Чатів «{{ text }}» не знайдено
+        {% else %}
+            Тут зʼявляться чати, до яких ви приєднаєтесь
+        {% endif %}
+    </p>
+{% endfor %}

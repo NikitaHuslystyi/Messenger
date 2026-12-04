@@ -23,10 +23,19 @@ class User(DB.Model, flask_login.UserMixin):
     birth_date = DB.Column(DB.DateTime)
     avatar_path = DB.Column(DB.String)
     
+    # Власний чат користувача (він його створив).
+    # uselist=False - у користувача може бути лише один власний чат
     chat = DB.relationship(
         "Chat",
         back_populates = "user",
         uselist = False
+    )
+
+    # Усі чати, учасником яких є користувач (many-to-many)
+    chats = DB.relationship(
+        "Chat",
+        back_populates = "users",
+        secondary = "user_chat"
     )
 
     messages = DB.relationship(
@@ -36,10 +45,13 @@ class User(DB.Model, flask_login.UserMixin):
     )
 
 class Chat(DB.Model):
+    table_args = (
+        DB.UniqueConstraint("user_id", name = "uq_chat_user_id"),
+    )
+
     id = DB.Column(DB.Integer, primary_key = True)
     title = DB.Column(DB.String)
     
-    # user_id
     user_id = DB.Column(
         DB.Integer, 
         DB.ForeignKey("user.id", name="fk_chat_user_id")
@@ -48,6 +60,12 @@ class Chat(DB.Model):
     user = DB.relationship(
         "User",
         back_populates = "chat"
+    )
+
+    users = DB.relationship(
+        "User",
+        back_populates = "chats",
+        secondary = "user_chat"
     )
 
 
@@ -72,3 +90,23 @@ class MailSettings(DB.Model):
     port = DB.Column(DB.Integer)
     email = DB.Column(DB.String)
     password = DB.Column(DB.String)
+
+
+class UserChat(DB.Model):
+    table_args = (
+        DB.UniqueConstraint("user_id", "chat_id", name = "uq_user_chat_user_id_chat_id"),
+    )
+
+    id = DB.Column(DB.Integer, primary_key = True)
+
+    user_id = DB.Column(
+        DB.Integer,
+        DB.ForeignKey("user.id", name = "fk_user_chat_user_id"),
+        nullable = False
+    )
+
+    chat_id = DB.Column(
+        DB.Integer,
+        DB.ForeignKey("chat.id", name = "fk_user_chat_chat_id"),
+        nullable = False
+    )

@@ -1,0 +1,285 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, system-ui, Arial, sans-serif;
+    color: #0b0b1a;
+    overflow: hidden;
+}
+
+main {
+    display: block;
+    width: 100%;
+    height: calc(100vh - 64px);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 64px;
+    padding: 0 32px;
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.topbar-logo {
+    width: 21px;
+    height: 22px;
+}
+
+.topbar-title {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+
+.layout {
+    display: grid;
+    grid-template-columns: 402px 1fr 402px;
+    height: 100%;
+}
+
+.sidebar-left {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.center-column {
+    height: 100%;
+    padding: 2px 0;
+    border-left: 1px solid #e4e4e7;
+    border-right: 1px solid #e4e4e7;
+}
+
+.center-panel {
+    height: 100%;
+}
+
+.search {
+    padding: 16px 14px;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    top: 13px;
+    left: 14px;
+    color: #71717a;
+}
+
+.search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px 0 42px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: #f4f4f5;
+    font-size: 16px;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+}
+
+.flash {
+    margin: 0 14px 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+
+.own {
+    padding: 20px 32px 16px;
+    border-top: 1px solid #e4e4e7;
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.own-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+    margin-bottom: 16px;
+}
+
+.own-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.own-empty {
+    margin: 0 0 12px;
+    color: #71717a;
+    font-size: 14px;
+}
+
+.own .chat-card {
+    padding: 0;
+}
+
+.chat-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 14px 16px;
+}
+
+.chat-empty {
+    margin: 24px 18px;
+    color: #71717a;
+    font-size: 14px;
+    text-align: center;
+}
+
+.chat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 14px;
+    border-radius: 12px;
+}
+
+.chat-card-join {
+    cursor: pointer;
+}
+
+.chat-card-join:hover {
+    background: #f4f4f5;
+}
+
+.chat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.chat-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-title {
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.chat-members {
+    color: #71717a;
+    font-size: 14px;
+}
+
+.chat-join-text {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.icon-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: 0;
+    cursor: pointer;
+}
+
+.btn {
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-primary {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.btn-danger {
+    border-color: #dc2626;
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.btn-wide {
+    width: 100%;
+}
+
+.dialog {
+    width: 420px;
+    max-width: calc(100vw - 32px);
+    padding: 24px;
+    border: 0;
+    border-radius: 16px;
+}
+
+.dialog::backdrop {
+    background: rgba(11, 11, 26, 0.45);
+}
+
+.dialog-title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.dialog-text {
+    margin: 0 0 20px;
+    color: #52525b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.dialog-input {
+    width: 100%;
+    height: 44px;
+    margin-bottom: 20px;
+    padding: 0 14px;
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+}
+
+.dialog-input:focus {
+    border-color: #2563eb;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}

@@ -4,7 +4,7 @@ import smtplib
 import flask_login
 import werkzeug.security
 from app.db import DATABASE
-from chat_app.models import User
+from chat_app.models import User, Chat
 from chat_app.mail import send_code
 from chat_app.tokens import make_confirm_token, read_confirm_token
 
@@ -163,12 +163,109 @@ def render_auth():
     return flask.render_template("auth.html")
 
 
+COLORS = ["#60a5fa", "#a855f7", "#34d399", "#f59e0b", "#ef4444", "#3b82f6", "#475569", "#14b8a6"]
+
+
+def get_my_chats(user):
+    chats = []
+
+    for chat in user.chats:
+        if chat != user.chat:
+            chats.append(chat)
+
+    chats.reverse()
+
+    return chats
+
+
 def render_chat():
     if not flask_login.current_user.is_authenticated:
         return flask.redirect("/auth")
 
-    return flask.render_template("chat.html")
+    user = flask_login.current_user
 
+    return flask.render_template(
+        "chat.html",
+        own_chat = user.chat,
+        chats = get_my_chats(user),
+        colors = COLORS
+    )
+
+
+def render_chat_search():
+    if not flask_login.current_user.is_authenticated:
+        flask.abort(401)
+
+    user = flask_login.current_user
+    text = flask.request.args.get("q", "").strip().lower()
+
+    if text == "":
+        chats = get_my_chats(user)
+
+    else:
+        chats = []
+
+        for chat in Chat.query.all():
+            if text in chat.title.lower():
+                chats.append(chat)
+
+    return flask.render_template("chat_list.html", chats = chats, text = text, colors = COLORS)
+
+
+def render_chat_create():
+    if not flask_login.current_user.is_authenticated:
+        return flask.redirect("/auth")
+
+    user = flask_login.current_user
+    title = flask.request.form.get("title", "").strip()
+
+    if title == "":
+        flask.flash("Введіть назву чату")
+
+    elif len(title) > 30:
+        flask.flash("Назва чату має бути не довшою за 30 символів")
+
+    elif user.chat:
+        flask.flash("Ви вже створили власний чат")
+
+    else:
+        chat = Chat(title = title, user = user)
+
+        chat.users.append(user)
+
+        DATABASE.session.add(chat)
+        DATABASE.session.commit()
+
+    return flask.redirect("/chat")
+
+
+def render_chat_delete():
+    if not flask_login.current_user.is_authenticated:
+        return flask.redirect("/auth")
+
+    chat = flask_login.current_user.chat
+
+    if chat:
+        DATABASE.session.delete(chat)
+        DATABASE.session.commit()
+
+    return flask.redirect("/chat")
+
+def render_chat_join(chat_id):
+    if not flask_login.current_user.is_authenticated:
+        return flask.redirect("/auth")
+
+    user = flask_login.current_user
+    chat = Chat.query.get(chat_id)
+
+    if chat is None:
+        flask.flash("Цього чату вже не існує")
+
+    elif user not in chat.users:
+        chat.users.append(user)
+        DATABASE.session.commit()
+
+    return flask.redirect("/chat")
 
 def render_logout():
     flask_login.logout_user()
