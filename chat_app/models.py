@@ -1,37 +1,27 @@
+import datetime
 import flask_login
 from sqlalchemy import Constraint
 from app.db import DATABASE as DB
 
-# uq_user_email
-# uq - unique - названіе ограніченія
-# user - табліца
-# email - поле
-
 class User(DB.Model, flask_login.UserMixin):
     
-    # Тип поля указываем первым
     id = DB.Column(DB.Integer, primary_key = True)
     email = DB.Column(DB.String, unique = True)
     
-    # password
     password = DB.Column(DB.String)
-
     first_name = DB.Column(DB.String)
     last_name = DB.Column(DB.String)
-    username = DB.Column(DB.String)
+    username = DB.Column(DB.String, unique = True)
     gender = DB.Column(DB.Boolean)
     birth_date = DB.Column(DB.DateTime)
     avatar_path = DB.Column(DB.String)
     
-    # Власний чат користувача (він його створив).
-    # uselist=False - у користувача може бути лише один власний чат
     chat = DB.relationship(
         "Chat",
         back_populates = "user",
         uselist = False
     )
 
-    # Усі чати, учасником яких є користувач (many-to-many)
     chats = DB.relationship(
         "Chat",
         back_populates = "users",
@@ -43,6 +33,13 @@ class User(DB.Model, flask_login.UserMixin):
         back_populates = "user",
         uselist = True
     )
+
+    @property
+    def initials(self):
+        if self.first_name and self.last_name:
+            return (self.first_name[0] + self.last_name[0]).upper()
+
+        return self.email[0].upper()
 
 class Chat(DB.Model):
     table_args = (
@@ -68,6 +65,13 @@ class Chat(DB.Model):
         secondary = "user_chat"
     )
 
+    messages = DB.relationship(
+        "Message",
+        back_populates = "chat",
+        uselist = True,
+        cascade = "all, delete-orphan"
+    )
+
 
 class Message(DB.Model):
     id = DB.Column(DB.Integer, primary_key = True)
@@ -78,8 +82,20 @@ class Message(DB.Model):
         DB.ForeignKey("user.id", name="fk_message_user_id")
     )
     
+    chat_id = DB.Column(
+        DB.Integer,
+        DB.ForeignKey("chat.id", name = "fk_message_chat_id")
+    )
+
+    created_at = DB.Column(DB.DateTime, default = datetime.datetime.now)
+
     user = DB.relationship(
         "User",
+        back_populates = "messages"
+    )
+
+    chat = DB.relationship(
+        "Chat",
         back_populates = "messages"
     )
 

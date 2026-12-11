@@ -1,4 +1,6 @@
 import flask
+import datetime
+import re
 import urllib.parse
 import smtplib
 import flask_login
@@ -178,18 +180,23 @@ def get_my_chats(user):
     return chats
 
 
-def render_chat():
-    if not flask_login.current_user.is_authenticated:
-        return flask.redirect("/auth")
-
+def render_chat_page(**data):
     user = flask_login.current_user
 
     return flask.render_template(
         "chat.html",
         own_chat = user.chat,
         chats = get_my_chats(user),
-        colors = COLORS
+        colors = COLORS,
+        **data
     )
+
+
+def render_chat():
+    if not flask_login.current_user.is_authenticated:
+        return flask.redirect("/auth")
+
+    return render_chat_page()
 
 
 def render_chat_search():
@@ -266,6 +273,75 @@ def render_chat_join(chat_id):
         DATABASE.session.commit()
 
     return flask.redirect("/chat")
+
+def find_username(username, user_id):
+    return User.query.filter(
+        DATABASE.func.lower(User.username) == username.lower(),
+        User.id != user_id
+    ).first()
+
+
+def render_settings():
+    if not flask_login.current_user.is_authenticated:
+        return flask.redirect("/auth")
+
+    user = flask_login.current_user
+
+    first_name = flask.request.form.get("first_name", "").strip()
+    last_name = flask.request.form.get("last_name", "").strip()
+    username = flask.request.form.get("username", "").strip().lstrip("@")
+    gender = flask.request.form.get("gender", "")
+    birth_date = flask.request.form.get("birth_date", "")
+
+    form = {
+        "first_name": first_name,
+        "last_name": last_name,
+        "username": username,
+        "gender": gender,
+        "birth_date": birth_date
+    }
+
+    error = None
+
+    if not (first_name and last_name and username and gender and birth_date):
+        error = "Заповніть усі поля"
+
+    elif gender not in ("male", "female"):
+        error = "Оберіть стать зі списку"
+
+    elif not re.fullmatch(r"[A-Za-z0-9_]{3,30}", username):
+        error = "Імʼя користувача: від 3 до 30 символів, лише латиниця, цифри та _"
+
+    elif find_username(username, user.id):
+        error = "Користувач з таким імʼям користувача вже існує"
+
+    else:
+        try:
+            birth_date = datetime.datetime.strptime(birth_date, "%Y-%m-%d")
+
+        except ValueError:
+            error = "Вкажіть коректну дату народження"
+
+        else:
+            if birth_date > datetime.datetime.now():
+                error = "Дата народження не може бути в майбутньому"
+
+    if error:
+        return render_chat_page(
+            settings_error = error,
+            settings_form = form
+        )
+
+    user.first_name = first_name
+    user.last_name = last_name
+    user.username = username
+    user.gender = gender == "male"
+    user.birth_date = birth_date
+
+    DATABASE.session.commit()
+
+    return flask.redirect("/chat")
+
 
 def render_logout():
     flask_login.logout_user()
