@@ -66,10 +66,14 @@
         </aside>
 
         <section class="center-column">
-            <div class="center-panel"></div>
+            {% block center %}
+                <div class="center-panel"></div>
+            {% endblock %}
         </section>
 
-        <aside class="sidebar-right"></aside>
+        <aside class="sidebar-right">
+            {% block right %}{% endblock %}
+        </aside>
     </div>
 
     <dialog class="dialog" id="create-dialog">

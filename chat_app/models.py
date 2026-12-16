@@ -41,6 +41,16 @@ class User(DB.Model, flask_login.UserMixin):
 
         return self.email[0].upper()
 
+    @property
+    def display_name(self):
+        if self.first_name and self.last_name:
+            return f"{self.first_name} {self.last_name}"
+
+        if self.username:
+            return self.username
+
+        return self.email.split("@")[0]
+
 class Chat(DB.Model):
     table_args = (
         DB.UniqueConstraint("user_id", name = "uq_chat_user_id"),
@@ -98,6 +108,13 @@ class Message(DB.Model):
         "Chat",
         back_populates = "messages"
     )
+
+    @property
+    def time(self):
+        if self.created_at is None:
+            return ""
+
+        return self.created_at.strftime("%I:%M %p")
 
 
 class MailSettings(DB.Model):

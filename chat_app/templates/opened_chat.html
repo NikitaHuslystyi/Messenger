@@ -1,0 +1,52 @@
+{% extends 'chat.html' %}
+
+{% block title %}{{ opened_chat.title }} — World IT{% endblock %}
+
+{% block center %}
+    <div class="opened-chat" id="opened-chat" data-chat-id="{{ opened_chat.id }}" data-user-id="{{ current_user.id }}">
+
+        <div class="panel-header">
+            <h2 class="panel-title">{{ opened_chat.title }}</h2>
+
+            {% if opened_chat.user_id != current_user.id %}
+                <button type="button" class="icon-btn leave-btn" id="leave-open" title="Вийти з чату">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+                </button>
+            {% endif %}
+        </div>
+
+        <div class="messages" id="messages">
+            {% for message in messages %}
+                {% include 'message.html' %}
+            {% endfor %}
+        </div>
+
+        <form class="message-form" id="message-form">
+            <textarea class="message-input" id="message-input" rows="1" placeholder="Введіть повідомлення..."></textarea>
+            <button type="submit" class="send-btn" title="Надіслати">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+            </button>
+        </form>
+    </div>
+
+    <dialog class="dialog" id="leave-dialog">
+        <h2 class="dialog-title">Вийти з чату?</h2>
+        <p class="dialog-text">Ви вийдете з чату «{{ opened_chat.title }}» і більше не бачитимете його повідомлень.</p>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close>Скасувати</button>
+            <button type="button" class="btn btn-danger" id="leave-confirm">Вийти</button>
+        </div>
+    </dialog>
+{% endblock %}
+
+{% block right %}
+    <div class="panel-header">
+        <h2 class="panel-title">Користувачі</h2>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.4/socket.io.js"></script>
+    <script src="{{ url_for('chat.static', filename='js/opened_chat.js') }}"></script>
+{% endblock %}

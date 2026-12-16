@@ -17,7 +17,6 @@ depends_on = None
 
 
 def upgrade():
-    # Прибираємо тимчасові таблиці, які могли залишитися після невдалих міграцій
     op.execute('DROP TABLE IF EXISTS _alembic_tmp_message')
     op.execute('DROP TABLE IF EXISTS _alembic_tmp_user')
 

@@ -6,7 +6,7 @@ import smtplib
 import flask_login
 import werkzeug.security
 from app.db import DATABASE
-from chat_app.models import User, Chat
+from chat_app.models import User, Chat, Message
 from chat_app.mail import send_code
 from chat_app.tokens import make_confirm_token, read_confirm_token
 
@@ -180,15 +180,35 @@ def get_my_chats(user):
     return chats
 
 
-def render_chat_page(**data):
+def render_chat_page(template = "chat.html", **data):
     user = flask_login.current_user
 
     return flask.render_template(
-        "chat.html",
+        template,
         own_chat = user.chat,
         chats = get_my_chats(user),
         colors = COLORS,
         **data
+    )
+
+
+def render_opened_chat(chat_id):
+    if not flask_login.current_user.is_authenticated:
+        return flask.redirect("/auth")
+
+    user = flask_login.current_user
+    chat = Chat.query.get(chat_id)
+
+    if chat is None or user not in chat.users:
+        return flask.redirect("/chat")
+
+    messages = Message.query.filter_by(chat_id = chat_id).all()
+
+    return render_chat_page(
+        "opened_chat.html",
+        opened_chat = chat,
+        active_chat_id = chat.id,
+        messages = messages
     )
 
 

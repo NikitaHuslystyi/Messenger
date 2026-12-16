@@ -1,5 +1,5 @@
 {% if current_user in chat.users %}
-<div class="chat-card">
+<a href="/chats/{{ chat.id }}/" class="chat-card chat-card-open{% if chat.id == active_chat_id %} chat-card-active{% endif %}">
 {% else %}
 <div class="chat-card chat-card-join" data-id="{{ chat.id }}" data-title="{{ chat.title }}">
 {% endif %}
@@ -13,4 +13,8 @@
     {% if current_user not in chat.users %}
         <span class="chat-join-text">Приєднатися</span>
     {% endif %}
+{% if current_user in chat.users %}
+</a>
+{% else %}
 </div>
+{% endif %}
