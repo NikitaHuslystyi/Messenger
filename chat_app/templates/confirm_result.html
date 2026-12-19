@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} — World IT{% endblock %}
+
+{% block links %}
+    <link rel="stylesheet" href="{{ url_for('chat.static', filename='css/registration_success.css') }}">
+{% endblock %}
+
+{% block header %}
+    <header class="header">
+        <a>
+            <img class="logo" src="{{ url_for('chat.static', filename='img/logo.png') }}">
+        </a>
+    </header>
+{% endblock %}
+
+{% block content %}
+    <h1 class="title">{{ title }}</h1>
+
+    <p class="success-text">{{ text }}</p>
+
+    <a class="mail-button" href="{{ button_url }}">{{ button_text }}</a>
+
+    <img class="illustration" src="{{ url_for('chat.static', filename='img/illustration.png') }}">
+{% endblock %}

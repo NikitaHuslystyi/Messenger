@@ -1,0 +1,66 @@
+{% extends 'chat.html' %}
+
+{% block title %}{{ opened_chat.title }} — World IT{% endblock %}
+
+{% block center %}
+    <div class="opened-chat" id="opened-chat" data-chat-id="{{ opened_chat.id }}" data-user-id="{{ current_user.id }}">
+
+        <div class="panel-header">
+            <h2 class="panel-title">{{ opened_chat.title }}</h2>
+            
+            <div class="panel-actions">
+                <button type="button" class="icon-btn msg-search-btn" id="msg-search-open" title="Пошук повідомлень">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                </button>
+
+                {% if opened_chat.user_id != current_user.id %}
+                    <button type="button" class="icon-btn leave-btn" id="leave-open" title="Вийти з чату">
+                        <img src="{{ url_for('chat.static', filename='img/3tochki.png') }}" alt="">
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="msg-search-panel" id="msg-search-panel" hidden>
+            <textarea class="msg-search-input" id="msg-search-input" rows="1" placeholder="Пошук повідомлень... (Enter — знайти)"></textarea>
+            <span class="msg-search-status" id="msg-search-status"></span>
+            <button type="button" class="icon-btn msg-search-close" id="msg-search-close" title="Закрити пошук">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+        </div>
+
+        <div class="messages" id="messages">
+            {% for message in messages %}
+                {% include 'message.html' %}
+            {% endfor %}
+        </div>
+
+        <form class="message-form" id="message-form">
+            <textarea class="message-input" id="message-input" rows="1" placeholder="Введіть повідомлення..."></textarea>
+            <button type="submit" class="send-btn" title="Надіслати">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+            </button>
+        </form>
+    </div>
+
+    <dialog class="dialog" id="leave-dialog">
+        <h2 class="dialog-title">Вийти з чату?</h2>
+        <p class="dialog-text">Ви вийдете з чату «{{ opened_chat.title }}» і більше не бачитимете його повідомлень.</p>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close>Скасувати</button>
+            <button type="button" class="btn btn-danger" id="leave-confirm">Вийти</button>
+        </div>
+    </dialog>
+{% endblock %}
+
+{% block right %}
+    <div class="panel-header">
+        <h2 class="panel-title">Користувачі</h2>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.4/socket.io.js"></script>
+    <script src="{{ url_for('chat.static', filename='js/opened_chat.js') }}"></script>
+{% endblock %}

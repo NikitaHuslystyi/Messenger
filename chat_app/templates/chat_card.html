@@ -1,0 +1,20 @@
+{% if current_user in chat.users %}
+<a href="/chats/{{ chat.id }}/" class="chat-card chat-card-open{% if chat.id == active_chat_id %} chat-card-active{% endif %}">
+{% else %}
+<div class="chat-card chat-card-join" data-id="{{ chat.id }}" data-title="{{ chat.title }}">
+{% endif %}
+    <div class="chat-icon" style="background: {{ colors[chat.id % colors|length] }}">{{ chat.title[0]|upper }}</div>
+
+    <div class="chat-info">
+        <div class="chat-title">{{ chat.title }}</div>
+        <div class="chat-members">Учасників: {{ chat.users|length }}</div>
+    </div>
+
+    {% if current_user not in chat.users %}
+        <span class="chat-join-text">Приєднатися</span>
+    {% endif %}
+{% if current_user in chat.users %}
+</a>
+{% else %}
+</div>
+{% endif %}
