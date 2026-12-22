@@ -7,12 +7,26 @@
 
         <div class="panel-header">
             <h2 class="panel-title">{{ opened_chat.title }}</h2>
-
-            {% if opened_chat.user_id != current_user.id %}
-                <button type="button" class="icon-btn leave-btn" id="leave-open" title="Вийти з чату">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+            
+            <div class="panel-actions">
+                <button type="button" class="icon-btn msg-search-btn" id="msg-search-open" title="Пошук повідомлень">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
                 </button>
-            {% endif %}
+
+                {% if opened_chat.user_id != current_user.id %}
+                    <button type="button" class="icon-btn leave-btn" id="leave-open" title="Вийти з чату">
+                        <img src="{{ url_for('chat.static', filename='img/3tochki.png') }}" alt="">
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="msg-search-panel" id="msg-search-panel" hidden>
+            <textarea class="msg-search-input" id="msg-search-input" rows="1" placeholder="Пошук повідомлень... (Enter — знайти)"></textarea>
+            <span class="msg-search-status" id="msg-search-status"></span>
+            <button type="button" class="icon-btn msg-search-close" id="msg-search-close" title="Закрити пошук">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
         </div>
 
         <div class="messages" id="messages">

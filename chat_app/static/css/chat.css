@@ -44,6 +44,7 @@ input {
 .layout {
     display: grid;
     grid-template-columns: 402px 1fr 402px;
+    grid-template-rows: minmax(0, 1fr);
     height: 100%;
 }
 
@@ -56,6 +57,9 @@ input {
 
 .center-column {
     height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
     padding: 0;
     border-left: 1px solid #e4e4e7;
     border-right: 1px solid #e4e4e7;
@@ -508,6 +512,7 @@ select {
 }
 
 .opened-chat {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -653,4 +658,82 @@ select {
 
 .send-btn:hover {
     background: #1d4ed8;
+}
+
+
+.panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.msg-search-btn {
+    color: #71717a;
+}
+
+.msg-search-btn:hover,
+.msg-search-btn-active {
+    color: #2563eb;
+}
+
+.msg-search-panel {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 22px;
+    border-bottom: 1px solid #e4e4e7;
+    background: #ffffff;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+}
+
+.msg-search-panel[hidden] {
+    display: none;
+}
+
+.msg-search-input {
+    flex: 1;
+    min-width: 0;
+    max-height: 120px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: #f4f4f5;
+    font: inherit;
+    font-size: 15px;
+    line-height: 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    resize: none;
+    outline: none;
+}
+
+.msg-search-input:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+}
+
+.msg-search-status {
+    flex: none;
+    color: #71717a;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.msg-search-close {
+    color: #71717a;
+}
+
+.msg-search-close:hover {
+    color: #0b0b1a;
+}
+
+.message-found,
+.message-own.message-found {
+    background: #bfdbfe;
+    transition: background 0.2s;
 }
