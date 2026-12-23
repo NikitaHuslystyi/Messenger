@@ -9,7 +9,7 @@
 {% block header %}
     <header class="header">
         <a>
-            <img class="logo" src="{{ url_for('chat.static', filename='img/logo.png') }}">
+            <img class="logo" src="{{ url_for('chat.static', filename='img/logo.svg') }}">
         </a>
         <a class="login-button" href="/auth">Увійти</a>
     </header>
@@ -25,5 +25,5 @@
 
     <a class="mail-button" href="{{ mail_url }}" target="_blank" rel="noopener">Відкрити електронну пошту</a>
 
-    <img class="illustration" src="{{ url_for('chat.static', filename='img/illustration.png') }}">
+    <img class="illustration" src="{{ url_for('chat.static', filename='img/illustration.svg') }}">
 {% endblock %}

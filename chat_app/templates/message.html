@@ -1,9 +1,9 @@
 <div class="message {% if message.user_id == current_user.id %}message-own{% endif %}">
-    <div class="message-avatar">{{ message.user.initials }}</div>
+    <div class="message-avatar">{{ message.user.get_initials() }}</div>
     <div class="message-body">
         <div class="message-info">
-            <span class="message-author">{{ message.user.display_name }}</span>
-            <span class="message-time">{{ message.time }}</span>
+            <span class="message-author">{{ message.user.get_display_name() }}</span>
+            <span class="message-time">{{ message.get_time() }}</span>
         </div>
         <div class="message-text">{{ message.content }}</div>
     </div>

@@ -1,0 +1,46 @@
+<div class="users-header">
+    <h2 class="panel-title">Користувачі</h2>
+    <div class="users-counts">
+        <span class="users-count">
+            <img class="users-icon" src="{{ url_for('chat.static', filename='img/Users.svg') }}" alt="">
+            <span id="users-total"></span>
+        </span>
+        <span class="users-count">
+            <img class="users-icon" src="{{ url_for('chat.static', filename='img/Users.svg') }}" alt="">
+            <span id="users-online"></span>
+        </span>
+    </div>
+</div>
+
+<div class="users-list" id="users-list"></div>
+
+<template id="user-item-template">
+    <button type="button" class="user-item">
+        <span class="user-avatar">
+            <span class="avatar"></span>
+            <span class="status-dot"></span>
+        </span>
+        <span class="user-name"></span>
+    </button>
+</template>
+
+<div class="user-card" id="user-card" hidden>
+    <button type="button" class="icon-btn user-card-close" id="user-card-close" title="Закрити">
+        <img class="close-icon" src="{{ url_for('chat.static', filename='img/Close_btn.svg') }}" alt="">
+    </button>
+
+    <div class="user-avatar user-avatar-big">
+        <div class="avatar avatar-big" id="card-avatar"></div>
+        <span class="status-dot" id="card-status"></span>
+    </div>
+
+    <div class="user-card-name" id="card-name"></div>
+    <div class="user-card-username" id="card-username"></div>
+
+    <dl class="user-card-info">
+        <dt>Дата народження</dt>
+        <dd id="card-birth-date"></dd>
+        <dt>Стать</dt>
+        <dd id="card-gender"></dd>
+    </dl>
+</div>

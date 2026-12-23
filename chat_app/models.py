@@ -34,15 +34,13 @@ class User(DB.Model, flask_login.UserMixin):
         uselist = True
     )
 
-    @property
-    def initials(self):
+    def get_initials(self):
         if self.first_name and self.last_name:
             return (self.first_name[0] + self.last_name[0]).upper()
 
         return self.email[0].upper()
 
-    @property
-    def display_name(self):
+    def get_display_name(self):
         if self.first_name and self.last_name:
             return f"{self.first_name} {self.last_name}"
 
@@ -109,8 +107,7 @@ class Message(DB.Model):
         back_populates = "messages"
     )
 
-    @property
-    def time(self):
+    def get_time(self):
         if self.created_at is None:
             return ""
 

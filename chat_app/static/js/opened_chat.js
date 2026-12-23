@@ -17,8 +17,6 @@ let msgSearchStatus = document.querySelector("#msg-search-status")
 let msgSearchClose = document.querySelector("#msg-search-close")
 let msgSearchQuery = ""
 
-let socket = io()
-
 socket.on("connect", function() {
     socket.emit("join_group_room", {chat_id: chatId})
 })

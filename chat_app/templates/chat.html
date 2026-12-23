@@ -8,17 +8,14 @@
 
 {% block header %}
     <header class="topbar">
-        <img class="topbar-logo" src="{{ url_for('chat.static', filename='img/Chat_logo.png') }}" alt="">
+        <img class="topbar-logo" src="{{ url_for('chat.static', filename='img/Chat_logo.svg') }}" alt="">
         <span class="topbar-title">Chat</span>
 
         <div class="topbar-actions">
-            <button type="button" class="icon-btn" aria-label="Сповіщення" title="Сповіщення">
-                <img src="{{ url_for('chat.static', filename='img/notification_bell.png') }}" width="40" height="40" alt="">
-            </button>
             <button type="button" class="icon-btn" id="settings-open" aria-label="Налаштування" title="Налаштування">
-                <img src="{{ url_for('chat.static', filename='img/settings.png') }}" width="40" height="40" alt="">
+                <img src="{{ url_for('chat.static', filename='img/settings.svg') }}" alt="">
             </button>
-            <div class="avatar">{{ current_user.initials }}</div>
+            <div class="avatar">{{ current_user.get_initials() }}</div>
         </div>
     </header>
 {% endblock %}
@@ -30,7 +27,7 @@
 
             <div class="search">
                 <div class="search-box">
-                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                    <span class="icon-search search-icon" aria-hidden="true"></span>
                     <input id="chat-search" class="search-input" type="search" placeholder="Пошук чатів..." autocomplete="off" aria-label="Пошук чатів">
                 </div>
             </div>
@@ -46,7 +43,7 @@
                     <h2 class="own-title">Ваш чат</h2>
                     {% if own_chat %}
                         <button type="button" class="icon-btn" id="delete-open" aria-label="Видалити чат" title="Видалити чат">
-                            <img src="{{ url_for('chat.static', filename='img/Container_delete.png') }}" width="36" height="36" alt="">
+                            <img src="{{ url_for('chat.static', filename='img/Container_delete.svg') }}" alt="">
                         </button>
                     {% endif %}
                 </div>
@@ -132,14 +129,14 @@
             <div class="settings-head">
                 <h2 class="settings-title">Налаштування</h2>
                 <button type="button" class="icon-btn" data-close aria-label="Закрити">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                    <img class="close-icon" src="{{ url_for('chat.static', filename='img/Close_btn.svg') }}" alt="">
                 </button>
             </div>
 
             <div class="settings-section">
                 <h3 class="settings-label-big">Зображення профілю</h3>
                 <div class="settings-avatar">
-                    <div class="avatar avatar-big">{{ current_user.initials }}</div>
+                    <div class="avatar avatar-big">{{ current_user.get_initials() }}</div>
                     <button type="button" class="btn btn-outline" disabled>Замінити</button>
                     <button type="button" class="btn" disabled>Видалити</button>
                 </div>
@@ -177,9 +174,9 @@
                 <div class="field">
                     <span class="field-label">Вік</span>
                     <div class="date-field">
-                        <svg class="date-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+                        <img class="field-icon date-icon" src="{{ url_for('chat.static', filename='img/calendar.svg') }}" alt="">
                         <span class="date-text" id="date-text"></span>
-                        <svg class="date-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                        <img class="field-icon date-arrow" src="{{ url_for('chat.static', filename='img/arrow_down.svg') }}" alt="">
                         <input class="date-input" id="birth-date" type="date" name="birth_date" value="{{ form.birth_date }}" aria-label="Дата народження">
                     </div>
                 </div>
@@ -187,19 +184,24 @@
 
             <div class="settings-section">
                 <button type="button" class="settings-delete" disabled>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path></svg>
+                    <img class="field-icon" src="{{ url_for('chat.static', filename='img/trash_img.svg') }}" alt="">
                     Видалити аккаунт
                 </button>
             </div>
 
             <div class="settings-actions">
-                <button type="button" class="btn btn-outline" data-close>Скасувати</button>
-                <button type="submit" class="btn btn-primary">Зберегти</button>
+                <button type="button" class="img-btn" data-close>
+                    <img src="{{ url_for('chat.static', filename='img/Cancel_btn.svg') }}" alt="Скасувати">
+                </button>
+                <button type="submit" class="img-btn">
+                    <img src="{{ url_for('chat.static', filename='img/Save_btn.svg') }}" alt="Зберегти">
+                </button>
             </div>
         </form>
     </dialog>
 {% endblock %}
 
 {% block scripts %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.4/socket.io.js"></script>
     <script src="{{ url_for('chat.static', filename='js/chat.js') }}"></script>
 {% endblock %}

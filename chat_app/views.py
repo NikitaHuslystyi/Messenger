@@ -9,6 +9,7 @@ from app.db import DATABASE
 from chat_app.models import User, Chat, Message
 from chat_app.mail import send_code
 from chat_app.tokens import make_confirm_token, read_confirm_token
+from chat_app.sockets import send_members_changed
 
 def find_user(email):
     return User.query.filter(DATABASE.func.lower(User.email) == email.lower()).first()
@@ -165,9 +166,6 @@ def render_auth():
     return flask.render_template("auth.html")
 
 
-COLORS = ["#60a5fa", "#a855f7", "#34d399", "#f59e0b", "#ef4444", "#3b82f6", "#475569", "#14b8a6"]
-
-
 def get_my_chats(user):
     chats = []
 
@@ -187,7 +185,6 @@ def render_chat_page(template = "chat.html", **data):
         template,
         own_chat = user.chat,
         chats = get_my_chats(user),
-        colors = COLORS,
         **data
     )
 
@@ -236,7 +233,7 @@ def render_chat_search():
             if text in chat.title.lower():
                 chats.append(chat)
 
-    return flask.render_template("chat_list.html", chats = chats, text = text, colors = COLORS)
+    return flask.render_template("chat_list.html", chats = chats, text = text)
 
 
 def render_chat_create():
@@ -291,6 +288,7 @@ def render_chat_join(chat_id):
     elif user not in chat.users:
         chat.users.append(user)
         DATABASE.session.commit()
+        send_members_changed(chat)
 
     return flask.redirect("/chat")
 
